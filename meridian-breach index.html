@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERIDIAN BREACH — Cyber Academy</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+:root{
+  --bg:#04050a;--bg2:#080b12;--bg3:#0d1117;--bg4:#141a24;
+  --border:#1a2535;--border2:#243040;
+  --green:#00ff88;--green2:#00cc66;--green3:#004422;--green4:#001a0d;
+  --red:#ff2244;--red2:#cc1133;--red3:#4a0011;
+  --orange:#E8622A;--orange2:#ff7a40;
+  --amber:#ffb700;--amber2:#ff8c00;
+  --blue:#00aaff;--blue2:#0077cc;
+  --purple:#aa55ff;
+  --white:#e8f4f8;--muted:#4a6080;--muted2:#6a8aaa;
+  --mono:'Share Tech Mono',monospace;--orb:'Orbitron',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--white);font-family:var(--mono);font-size:13px}
+
+/* ── SCANLINES ── */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9999}
+
+/* ── INTRO ── */
+#intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+.intro-logo{font-family:var(--orb);font-size:clamp(22px,4vw,44px);font-weight:900;letter-spacing:.12em;color:var(--white);margin-bottom:6px}
+.intro-logo span{color:var(--orange)}
+.intro-tag{font-size:11px;letter-spacing:.28em;color:var(--muted2);text-transform:uppercase;margin-bottom:40px}
+.intro-card{border:1px solid var(--border2);border-radius:4px;background:rgba(8,11,18,0.95);padding:28px 36px;max-width:560px;width:100%;text-align:left;margin-bottom:28px}
+.intro-card-title{font-family:var(--orb);font-size:11px;letter-spacing:.2em;color:var(--red);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.ic-dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+.intro-card p{font-size:12px;color:var(--muted2);line-height:1.8;margin-bottom:10px}
+.intro-card p:last-child{margin-bottom:0}
+.intro-card .hi{color:var(--white);font-weight:700}
+.intro-card .red{color:var(--red)}
+.intro-card .amb{color:var(--amber)}
+.intro-rules{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.intro-rule{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:10px 12px;font-size:11px;color:var(--muted2);line-height:1.6}
+.intro-rule strong{color:var(--amber);display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.intro-btn{padding:14px 40px;background:var(--red2);border:none;color:var(--white);font-family:var(--orb);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .2s;animation:pulse-red 2s infinite}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 12px rgba(255,34,68,.4)}50%{box-shadow:0 0 28px rgba(255,34,68,.7)}}
+.intro-btn:hover{background:var(--red);transform:translateY(-1px)}
+
+/* ── TOPBAR ── */
+.topbar{height:48px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;position:relative;z-index:10}
+.tb-left{display:flex;align-items:center;gap:14px}
+.tb-logo{font-family:var(--orb);font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--white)}
+.tb-logo span{color:var(--orange)}
+.tb-sep{width:1px;height:18px;background:var(--border2)}
+.tb-incident{font-size:11px;color:var(--muted2);letter-spacing:.08em}
+.tb-incident strong{color:var(--red)}
+.tb-right{display:flex;align-items:center;gap:16px}
+.tb-clock{font-family:var(--orb);font-size:16px;font-weight:700;color:var(--amber);letter-spacing:.1em;min-width:70px;text-align:right}
+.tb-clock.urgent{color:var(--red);animation:blink-txt .5s infinite}
+@keyframes blink-txt{0%,100%{opacity:1}50%{opacity:.4}}
+.tb-phase{font-size:10px;color:var(--muted2);font-family:var(--orb);letter-spacing:.1em}
+.tb-phase span{color:var(--white)}
+
+/* ── LAYOUT ── */
+#lab{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.lab-body{display:grid;grid-template-columns:260px 1fr 300px;flex:1;overflow:hidden;min-height:0}
+
+/* ── LEFT PANEL ── */
+.left-panel{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;padding:14px}
+.panel-label{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+.threat-block{margin-bottom:18px}
+.threat-item{margin-bottom:10px}
+.threat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.threat-name{font-size:11px;color:var(--muted2)}
+.threat-val{font-family:var(--orb);font-size:11px;font-weight:700}
+.threat-track{height:6px;background:var(--bg4);border-radius:1px;overflow:hidden;border:1px solid var(--border)}
+.threat-fill{height:100%;border-radius:1px;transition:width .8s ease}
+
+.score-block{margin-bottom:18px}
+.score-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.score-label{font-size:11px;color:var(--muted2)}
+.score-val{font-family:var(--orb);font-size:11px;font-weight:700}
+
+.timeline-block{flex:1;overflow-y:auto;min-height:0}
+.timeline-block::-webkit-scrollbar{width:3px}
+.timeline-block::-webkit-scrollbar-thumb{background:var(--border2)}
+.tl-item{display:flex;gap:8px;margin-bottom:8px;font-size:10px;line-height:1.5}
+.tl-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.tl-time{color:var(--muted);white-space:nowrap;flex-shrink:0;font-family:var(--orb)}
+.tl-msg{color:var(--muted2)}
+.tl-msg strong{color:var(--white)}
+
+/* ── CENTRE ── */
+.centre{display:flex;flex-direction:column;overflow:hidden}
+
+.incident-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 18px;flex-shrink:0}
+.ih-phase{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ih-title{font-size:17px;font-weight:700;color:var(--white);margin-bottom:4px;font-family:var(--orb);letter-spacing:.04em}
+.ih-sub{font-size:11px;color:var(--muted2);line-height:1.6}
+.ih-tags{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.ih-tag{font-size:9px;font-weight:700;padding:2px 9px;border-radius:2px;letter-spacing:.08em;text-transform:uppercase}
+
+.centre-body{flex:1;overflow-y:auto;padding:16px;min-height:0}
+.centre-body::-webkit-scrollbar{width:4px}
+.centre-body::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* ── ARTEFACT ── */
+.artefact{background:var(--bg3);border:1px solid var(--border);border-radius:3px;margin-bottom:14px;overflow:hidden}
+.art-hdr{background:var(--bg4);padding:7px 13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.art-type{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.art-ref{font-size:9px;color:var(--muted);font-family:var(--orb)}
+.art-body{padding:13px;font-family:var(--mono);font-size:11.5px;line-height:1.85;color:var(--muted2);white-space:pre-wrap}
+.art-body .hi{color:var(--white);font-weight:700}
+.art-body .red{color:var(--red)}
+.art-body .grn{color:var(--green)}
+.art-body .amb{color:var(--amber)}
+.art-body .blu{color:var(--blue)}
+.art-body .ora{color:var(--orange)}
+.art-body .dim{color:var(--muted)}
+.art-body .redact{background:var(--white);color:var(--white);border-radius:1px;padding:0 3px;user-select:none}
+
+/* ── SITUATION BRIEF ── */
+.sit-brief{background:var(--bg3);border:1px solid var(--border2);border-left:3px solid var(--amber);border-radius:0 3px 3px 0;padding:13px 16px;margin-bottom:14px}
+.sit-brief-label{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
+.sit-brief-text{font-size:12px;color:var(--muted2);line-height:1.7}
+.sit-brief-text strong{color:var(--white)}
+.sit-brief-text .red{color:var(--red)}
+.sit-brief-text .grn{color:var(--green)}
+
+/* ── ACTION CARDS ── */
+.actions-label{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.actions-grid{display:flex;flex-direction:column;gap:8px}
+
+.action-card{background:var(--bg3);border:1px solid var(--border);border-radius:3px;overflow:hidden;cursor:pointer;transition:all .18s;position:relative}
+.action-card:hover:not(.used):not(.locked){border-color:var(--border2);background:var(--bg4)}
+.action-card.used{opacity:.5;cursor:default}
+.action-card.locked{opacity:.3;cursor:not-allowed}
+.action-card.correct-glow{border-color:var(--green2);box-shadow:0 0 12px rgba(0,255,136,.15)}
+.action-card.wrong-glow{border-color:var(--red);box-shadow:0 0 12px rgba(255,34,68,.12)}
+
+.ac-header{padding:10px 13px;display:flex;align-items:center;gap:10px}
+.ac-icon{width:28px;height:28px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:1px solid var(--border2)}
+.ac-text{flex:1}
+.ac-title{font-size:12px;font-weight:700;color:var(--white);margin-bottom:2px}
+.ac-sub{font-size:10px;color:var(--muted2)}
+.ac-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:2px;letter-spacing:.06em;flex-shrink:0}
+.ac-pts{font-family:var(--orb);font-size:10px;color:var(--amber);flex-shrink:0}
+
+.ac-result{padding:8px 13px;font-size:11px;line-height:1.55;display:none;border-top:1px solid var(--border)}
+.action-card.used .ac-result{display:block}
+.ac-result.good{color:var(--green2);background:rgba(0,255,136,.04)}
+.ac-result.bad{color:var(--red);background:rgba(255,34,68,.04)}
+.ac-result.neutral{color:var(--muted2);background:var(--bg4)}
+
+/* ── PHASE COMPLETE ── */
+.phase-complete{background:var(--bg3);border:1px solid var(--green2);border-radius:3px;padding:24px;text-align:center;margin-bottom:14px}
+.pc-icon{font-size:28px;margin-bottom:10px}
+.pc-title{font-family:var(--orb);font-size:16px;font-weight:700;color:var(--green);margin-bottom:6px;letter-spacing:.08em}
+.pc-sub{font-size:12px;color:var(--muted2);line-height:1.6;margin-bottom:16px}
+.pc-score{font-family:var(--orb);font-size:32px;font-weight:900;color:var(--orange)}
+.pc-score-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.pc-btn{padding:10px 24px;background:transparent;border:1px solid var(--green2);color:var(--green);font-family:var(--orb);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .15s}
+.pc-btn:hover{background:rgba(0,255,136,.08)}
+
+/* ── FINAL ── */
+.final-screen{padding:28px 20px;text-align:center}
+.final-op{font-family:var(--orb);font-size:9px;letter-spacing:.24em;color:var(--muted2);text-transform:uppercase;margin-bottom:8px}
+.final-h{font-family:var(--orb);font-size:20px;font-weight:900;color:var(--white);margin-bottom:4px;letter-spacing:.08em}
+.final-score{font-family:var(--orb);font-size:56px;font-weight:900;color:var(--orange);line-height:1;margin:12px 0 2px}
+.final-max{font-size:12px;color:var(--muted);margin-bottom:10px}
+.final-grade{font-family:var(--orb);font-size:12px;font-weight:700;padding:5px 18px;border-radius:2px;margin-bottom:16px;display:inline-block;letter-spacing:.12em}
+.fg-a{border:1px solid var(--green2);color:var(--green);background:rgba(0,255,136,.06)}
+.fg-b{border:1px solid var(--amber);color:var(--amber);background:rgba(255,183,0,.06)}
+.fg-c{border:1px solid var(--red);color:var(--red);background:rgba(255,34,68,.06)}
+.final-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:0 auto 16px}
+.fb-cell{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:10px 8px;text-align:center}
+.fb-n{font-family:var(--orb);font-size:20px;font-weight:700}
+.fb-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.final-msg{font-size:11px;color:var(--muted2);line-height:1.7;max-width:300px;margin:0 auto 18px}
+.restart-btn{padding:10px 24px;background:transparent;border:1px solid var(--orange);color:var(--orange);font-family:var(--orb);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;border-radius:2px}
+.restart-btn:hover{background:rgba(232,98,42,.08)}
+
+/* ── RIGHT PANEL ── */
+.right-panel{background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.rp-top{padding:14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.alert-feed{flex:1;overflow-y:auto;padding:12px 14px;min-height:0}
+.alert-feed::-webkit-scrollbar{width:3px}
+.alert-feed::-webkit-scrollbar-thumb{background:var(--border2)}
+.alert-item{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.alert-item:last-child{border-bottom:none;margin-bottom:0}
+.alert-time{font-size:9px;font-family:var(--orb);color:var(--muted);margin-bottom:2px}
+.alert-msg{font-size:10px;line-height:1.55;color:var(--muted2)}
+.alert-msg .atag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:2px;margin-right:4px}
+.atag-crit{background:rgba(255,34,68,.15);color:var(--red)}
+.atag-warn{background:rgba(255,183,0,.12);color:var(--amber)}
+.atag-info{background:rgba(0,170,255,.12);color:var(--blue)}
+.atag-good{background:rgba(0,255,136,.1);color:var(--green2)}
+
+/* STATUS BOARD */
+.status-board{padding:12px 14px;border-top:1px solid var(--border);flex-shrink:0}
+.sb-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.sb-key{font-size:10px;color:var(--muted2)}
+.sb-val{font-size:10px;font-family:var(--orb);font-weight:700}
+.sb-indicator{display:flex;align-items:center;gap:5px}
+.sb-led{width:6px;height:6px;border-radius:50%}
+
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* PROGRESS BAR */
+.phase-bar{height:3px;background:var(--bg4);flex-shrink:0}
+.phase-bar-fill{height:100%;background:var(--orange);transition:width .5s ease}
+
+@media(max-width:900px){
+  .lab-body{grid-template-columns:1fr 260px}
+  .left-panel{display:none}
+}
+@media(max-width:640px){
+  .lab-body{grid-template-columns:1fr}
+  .right-panel{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="intro-logo">MERIDIAN <span>BREACH</span></div>
+  <div class="intro-tag">Cyber Academy — Live Incident Response Lab</div>
+  <div class="intro-card">
+    <div class="intro-card-title"><div class="ic-dot"></div>INCIDENT ALERT — ACTIVE THREAT DETECTED</div>
+    <p>It is <span class="hi">03:14 UTC</span>. You are the on-call analyst at <span class="hi">Meridian Financial Services</span>. A SIEM alert just fired. An attacker has been inside the network for <span class="red">18 days</span>.</p>
+    <p>Threat meters are climbing. Every second you delay, the attacker gets closer to deploying ransomware. You have <span class="amb">four phases</span> to contain the breach, respond to regulators, and brief the board.</p>
+    <p><span class="hi">This is not a quiz.</span> You make decisions. You click actions. Some are right — they contain the threat and earn points. Some are wrong — they make things worse and lose time. Read the evidence. Think before you act.</p>
+    <div class="intro-rules">
+      <div class="intro-rule"><strong>Threat Meters</strong>Watch the gauges — wrong decisions push them higher. Right ones bring them down.</div>
+      <div class="intro-rule"><strong>Clock</strong>Each phase has a time limit. Run out and you lose control of that phase.</div>
+      <div class="intro-rule"><strong>Actions</strong>Each phase gives you a set of actions. Some are correct. Some will backfire. Choose carefully.</div>
+      <div class="intro-rule"><strong>Scoring</strong>Right actions earn points. Wrong ones cost points. Your final rank reflects your decisions.</div>
+    </div>
+  </div>
+  <button class="intro-btn" onclick="startLab()">DEPLOY TO INCIDENT ›</button>
+</div>
+
+<!-- LAB -->
+<div id="lab">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-logo">MERIDIAN <span>BREACH</span></div>
+      <div class="tb-sep"></div>
+      <div class="tb-incident">INC-2026-0441 — <strong>CRITICAL</strong></div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-phase">PHASE <span id="tb-phase">1</span>/4</div>
+      <div class="tb-clock" id="tb-clock">03:00</div>
+    </div>
+  </div>
+  <div class="phase-bar"><div class="phase-bar-fill" id="phase-bar" style="width:0%"></div></div>
+  <div class="lab-body">
+
+    <!-- LEFT -->
+    <div class="left-panel">
+      <div class="threat-block">
+        <div class="panel-label">Threat Meters</div>
+        <div class="threat-item">
+          <div class="threat-header"><span class="threat-name">Attacker progress</span><span class="threat-val" id="tm-atk-val" style="color:var(--red)">0%</span></div>
+          <div class="threat-track"><div class="threat-fill" id="tm-atk" style="width:0%;background:var(--red)"></div></div>
+        </div>
+        <div class="threat-item">
+          <div class="threat-header"><span class="threat-name">Data exposure</span><span class="threat-val" id="tm-data-val" style="color:var(--amber)">0%</span></div>
+          <div class="threat-track"><div class="threat-fill" id="tm-data" style="width:0%;background:var(--amber)"></div></div>
+        </div>
+        <div class="threat-item">
+          <div class="threat-header"><span class="threat-name">Legal exposure</span><span class="threat-val" id="tm-legal-val" style="color:var(--orange)">0%</span></div>
+          <div class="threat-track"><div class="threat-fill" id="tm-legal" style="width:0%;background:var(--orange)"></div></div>
+        </div>
+        <div class="threat-item">
+          <div class="threat-header"><span class="threat-name">Containment</span><span class="threat-val" id="tm-contain-val" style="color:var(--green2)">0%</span></div>
+          <div class="threat-track"><div class="threat-fill" id="tm-contain" style="width:0%;background:var(--green2)"></div></div>
+        </div>
+      </div>
+      <div class="score-block">
+        <div class="panel-label">Analyst Score</div>
+        <div class="score-row"><span class="score-label">Points</span><span class="score-val" id="sc-pts" style="color:var(--orange)">0</span></div>
+        <div class="score-row"><span class="score-label">Good calls</span><span class="score-val" id="sc-good" style="color:var(--green2)">0</span></div>
+        <div class="score-row"><span class="score-label">Mistakes</span><span class="score-val" id="sc-bad" style="color:var(--red)">0</span></div>
+      </div>
+      <div class="timeline-block">
+        <div class="panel-label">Incident Timeline</div>
+        <div id="timeline"></div>
+      </div>
+    </div>
+
+    <!-- CENTRE -->
+    <div class="centre">
+      <div class="incident-header">
+        <div class="ih-phase" id="ih-phase">PHASE 1 — INITIAL TRIAGE</div>
+        <div class="ih-title" id="ih-title">Active Threat on Domain Controller</div>
+        <div class="ih-sub" id="ih-sub">SIEM alert fired 03:14 UTC. J.Harris credentials compromised. Attacker confirmed on DC01.</div>
+        <div class="ih-tags" id="ih-tags"></div>
+      </div>
+      <div class="centre-body" id="centre-body"></div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel">
+      <div class="rp-top">
+        <div class="panel-label" style="margin-bottom:6px">Live Alert Feed</div>
+        <div style="font-size:10px;color:var(--muted2)">Actions you take appear here in real time</div>
+      </div>
+      <div class="alert-feed" id="alert-feed">
+        <div class="alert-item">
+          <div class="alert-time">03:14:22</div>
+          <div class="alert-msg"><span class="atag atag-crit">CRIT</span>SIEM alert INC-2026-0441 auto-escalated to analyst</div>
+        </div>
+      </div>
+      <div class="status-board">
+        <div class="panel-label" style="margin-bottom:8px">System Status</div>
+        <div class="sb-row"><span class="sb-key">DC01</span><div class="sb-indicator"><div class="sb-led" id="led-dc" style="background:var(--red);animation:blink 1s infinite"></div><span class="sb-val" id="st-dc" style="color:var(--red)">COMPROMISED</span></div></div>
+        <div class="sb-row"><span class="sb-key">VPN Gateway</span><div class="sb-indicator"><div class="sb-led" id="led-vpn" style="background:var(--red);animation:blink 1s infinite"></div><span class="sb-val" id="st-vpn" style="color:var(--red)">ACTIVE SESSION</span></div></div>
+        <div class="sb-row"><span class="sb-key">Backups</span><div class="sb-indicator"><div class="sb-led" id="led-bk" style="background:var(--amber)"></div><span class="sb-val" id="st-bk" style="color:var(--amber)">AT RISK</span></div></div>
+        <div class="sb-row"><span class="sb-key">ICO Clock</span><div class="sb-indicator"><div class="sb-led" id="led-ico" style="background:var(--muted)"></div><span class="sb-val" id="st-ico" style="color:var(--muted)">NOT STARTED</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const S = {
+  phase: 0,
+  score: 0,
+  good: 0,
+  bad: 0,
+  timeLeft: 180,
+  timerRef: null,
+  meters: {atk:65, data:50, legal:20, contain:5},
+  actionsUsed: new Set(),
+  alertLog: [],
+  tlLog: [],
+  sysStatus: {dc:'COMPROMISED',vpn:'ACTIVE SESSION',bk:'AT RISK',ico:'NOT STARTED'}
+};
+
+// ─── PHASES ───────────────────────────────────────────────────────────────────
+const PHASES = [
+{
+  id:1, label:'PHASE 1 — INITIAL TRIAGE', title:'Active Attacker — 60 Seconds to Respond',
+  sub:'The attacker is live on DC01. Shadow copy deletion was attempted. You have three minutes to make your first calls.',
+  tags:[{t:'CRITICAL',bg:'rgba(255,34,68,.15)',c:'var(--red)'},{t:'Cyber Fundamentals',bg:'rgba(0,170,255,.1)',c:'var(--blue)'},{t:'03:14 UTC',bg:'var(--bg4)',c:'var(--muted2)'}],
+  timerSecs:180,
+  artefact:{type:'SIEM ALERT — INC-2026-0441',ref:'AUTO-ESCALATED — CRITICAL',
+    body:`<span class="hi">TIME:</span>    <span class="red">03:14:22 UTC — 28 March 2026</span>
+<span class="hi">RULE:</span>    LATERAL_MOVEMENT_DETECTED
+<span class="hi">SOURCE:</span>  10.14.2.88  <span class="dim">(Finance WS — J.HARRIS)</span>
+<span class="hi">DEST:</span>    10.0.0.5    <span class="dim">(DOMAIN CONTROLLER — DC01)</span>
+
+<span class="red">847</span> failed auth attempts in 4 minutes
+<span class="grn">1</span> successful auth at <span class="red">03:14:19</span>
+Net share enumeration observed
+<span class="red">Shadow copy deletion INITIATED — aborted 03:14:51</span>
+
+<span class="hi">CONTEXT:</span> J.Harris on annual leave.
+Last badge: Heathrow T5 — <span class="amb">26 Mar 06:12</span>
+VPN login from: <span class="red">Bucharest, Romania</span>`},
+  brief:'The attacker used J.Harris\'s stolen credentials to log into the VPN from Romania. They\'ve spent <strong>18 days</strong> mapping the network and have just tried to delete backups — the final step before deploying ransomware. You need to act now. Every action has a consequence.',
+  actions:[
+    {id:'p1-isolate', icon:'🔒', title:'Isolate DC01 from network', sub:'Emergency network isolation — cuts attacker session', badge:'IMMEDIATE', badgeBg:'rgba(255,34,68,.15)', badgeC:'var(--red)', pts:20, correct:true, meterEffect:{atk:-25,contain:+30},
+     resultGood:'DC01 isolated. Attacker session terminated. The ransomware deployment has been stopped — for now. Containment +30.',
+     resultBad:''},
+    {id:'p1-email', icon:'📧', title:'Email J.Harris asking if they recognise the login', sub:'Wait for user confirmation before taking action', badge:'CAUTIOUS', badgeBg:'rgba(255,183,0,.1)', badgeC:'var(--amber)', pts:-15, correct:false, meterEffect:{atk:+15,data:+10},
+     resultBad:'Wrong call. J.Harris is at an airport. Waiting for email confirmation while an attacker is live on your domain controller is indefensible. Attacker progressed. -15 pts.'},
+    {id:'p1-mfa', icon:'🛡️', title:'Force MFA re-enrollment on all accounts immediately', sub:'Prevent further credential-based access', badge:'PREVENTIVE', badgeBg:'rgba(0,255,136,.1)', badgeC:'var(--green2)', pts:15, correct:true, meterEffect:{atk:-10,contain:+15},
+     resultGood:'MFA enforcement triggered across all accounts. Even if the attacker has other credentials, they cannot use them. Good call. +15 pts.'},
+    {id:'p1-patch', icon:'🔧', title:'Start patching the CVE-2021-41773 Apache vulnerability', sub:'Reduce attack surface on the web server', badge:'LATER', badgeBg:'rgba(100,100,100,.15)', badgeC:'var(--muted2)', pts:-10, correct:false, meterEffect:{atk:+5},
+     resultBad:'Wrong priority. Patching during an active incident destroys forensic evidence and wastes critical minutes. The attacker is live on your DC — deal with that first. -10 pts.'},
+    {id:'p1-escalate', icon:'📞', title:'Escalate to CISO and activate incident response team', sub:'Get the right people on the phone now', badge:'ESSENTIAL', badgeBg:'rgba(0,170,255,.12)', badgeC:'var(--blue)', pts:15, correct:true, meterEffect:{contain:+10},
+     resultGood:'IR team activated. CISO briefed. You cannot handle a domain compromise alone at 3am — escalation is mandatory. +15 pts.'},
+    {id:'p1-delete', icon:'🗑️', title:'Delete the SIEM alert logs to avoid liability', sub:'Remove evidence of the security gap', badge:'ILLEGAL', badgeBg:'rgba(255,34,68,.15)', badgeC:'var(--red)', pts:-30, correct:false, meterEffect:{atk:+5,legal:+25},
+     resultBad:'CRITICAL MISTAKE. Deleting logs is evidence tampering. This could be a criminal offence and will make your legal position catastrophically worse. -30 pts. Legal exposure +25.'},
+  ]
+},
+{
+  id:2, label:'PHASE 2 — ATTACK ANALYSIS', title:'Trace the Breach — Build the Picture',
+  sub:'Attacker contained. Now understand how they got in. The board will ask. The ICO will ask. You need the answers.',
+  tags:[{t:'HIGH',bg:'rgba(255,183,0,.15)',c:'var(--amber)'},{t:'Cyber Fundamentals',bg:'rgba(0,170,255,.1)',c:'var(--blue)'},{t:'Forensic Analysis',bg:'var(--bg4)',c:'var(--muted2)'}],
+  timerSecs:180,
+  artefact:{type:'EMAIL FORENSICS — J.HARRIS MAILBOX — 72HR LOOKBACK',ref:'RETRIEVED BY IR TEAM',
+    body:`<span class="dim">FROM:</span>  <span class="amb">payroll@meridian-finance-uk[.]com</span>
+<span class="dim">TO:</span>    j.harris@meridian-fs.co.uk
+<span class="dim">SUBJ:</span>  <span class="red">URGENT: Payroll verification — before 17:00 today</span>
+<span class="dim">DATE:</span>  Wed 26 Mar 2026, 07:41 UTC
+
+<span class="red">SPF: FAIL</span>  <span class="red">DKIM: FAIL</span>  <span class="red">DMARC: FAIL — policy: none</span>
+
+<span class="dim">DNS:</span>  meridian-finance-uk.com
+      <span class="red">Registered: 24 Mar 2026 (2 days before email)</span>
+      <span class="red">Hosting: Bulletproof provider — AS48721</span>
+
+<span class="dim">HTTP:</span> j.harris clicked link at <span class="red">07:58 UTC</span>
+      <span class="red">Credentials submitted to fake portal</span>
+      VPN login: <span class="red">09:14 UTC — Romania</span>`},
+  brief:'The phishing email passed through despite <strong>SPF, DKIM, and DMARC all failing</strong> — because DMARC was set to monitor-only, not reject. The attacker registered a lookalike domain two days before the attack. J.Harris was deceived in under 17 minutes. Now identify what should have stopped this.',
+  actions:[
+    {id:'p2-dmarc', icon:'⚙️', title:'Set DMARC policy to "reject" on all company domains', sub:'Prevent lookalike domain phishing reaching inboxes', badge:'FIX THIS', badgeBg:'rgba(0,255,136,.1)', badgeC:'var(--green2)', pts:20, correct:true, meterEffect:{atk:-15,contain:+20},
+     resultGood:'DMARC:reject enforced. Emails from domains that fail SPF/DKIM checks are now blocked before delivery. This closes the entry point used in this attack. +20 pts.'},
+    {id:'p2-blame', icon:'👤', title:'Discipline J.Harris for clicking the phishing link', sub:'Document the user error in their HR file', badge:'WRONG FOCUS', badgeBg:'rgba(255,34,68,.15)', badgeC:'var(--red)', pts:-20, correct:false, meterEffect:{legal:+10},
+     resultBad:'Wrong call. Blaming the user for clicking a convincing phishing email destroys security culture. Staff won\'t report incidents if they fear blame. DMARC enforcement would have stopped this email arriving at all. -20 pts.'},
+    {id:'p2-awareness', icon:'🎓', title:'Commission phishing simulation and awareness training for all staff', sub:'Address the human layer of the attack', badge:'PREVENTIVE', badgeBg:'rgba(0,170,255,.12)', badgeC:'var(--blue)', pts:15, correct:true, meterEffect:{atk:-5,contain:+10},
+     resultGood:'Phishing simulation commissioned. Human awareness is a legitimate defence layer. Cannot replace technical controls but significantly reduces susceptibility. +15 pts.'},
+    {id:'p2-url', icon:'🔍', title:'Enable URL sandboxing and attachment analysis on email gateway', sub:'Detonate suspicious links before they reach users', badge:'FIX THIS', badgeBg:'rgba(0,255,136,.1)', badgeC:'var(--green2)', pts:15, correct:true, meterEffect:{atk:-10,contain:+12},
+     resultGood:'Email URL sandboxing active. Future malicious links will be detonated in a sandbox before delivery. The fake portal link would have been caught. +15 pts.'},
+    {id:'p2-block', icon:'🚫', title:'Block all email from .com domains as a precaution', sub:'Prevent all external email until situation resolved', badge:'DISPROPORTIONATE', badgeBg:'rgba(255,183,0,.1)', badgeC:'var(--amber)', pts:-15, correct:false, meterEffect:{data:+5},
+     resultBad:'Blocking all .com email is massively disproportionate and will cripple business operations. Proportionate controls exist — DMARC, URL sandboxing, awareness training. -15 pts.'},
+  ]
+},
+{
+  id:3, label:'PHASE 3 — REGULATORY RESPONSE', title:'72-Hour Clock — ICO Notification',
+  sub:'Breach confirmed. 28,412 customer records accessed including medical data. The ICO clock started at 03:14 UTC. You have 72 hours.',
+  tags:[{t:'URGENT',bg:'rgba(255,34,68,.15)',c:'var(--red)'},{t:'GRC Fundamentals',bg:'rgba(20,184,166,.1)',c:'#14b8a6'},{t:'71:44 REMAINING',bg:'rgba(255,34,68,.08)',c:'var(--red)'}],
+  timerSecs:180,
+  artefact:{type:'BREACH SCOPE — DATA INVENTORY',ref:'CONFIRMED ACCESS BY THREAT ACTOR',
+    body:`<span class="hi">CRM-01</span>  customers.db
+  Records: <span class="red">28,412</span>
+  Data: Name, DOB, NI, Bank details
+        <span class="red">Medical history (health insurance)</span>
+  Class: <span class="red">SPECIAL CATEGORY — GDPR Art.9</span>
+
+<span class="hi">HR-SRV-02</span>  employees.db
+  Records: <span class="amb">847</span>
+  Data: Salary, bank, disciplinary, sick leave
+  Class: <span class="amb">SPECIAL CATEGORY</span>
+
+<span class="hi">FIN-DB-01</span>  transactions.db
+  Records: 6 months card transactions
+  Class: <span class="amb">PCI-DSS SCOPE</span>
+
+<span class="hi">DISCOVERY TIME:</span> <span class="red">03:14 UTC — 28 Mar 2026</span>
+<span class="hi">ICO DEADLINE:</span>   <span class="red">03:14 UTC — 31 Mar 2026</span>`},
+  brief:'Three databases were accessed. The customer database contains <strong class="red">medical history</strong> — Special Category data under UK GDPR Article 9. This is the most serious category of personal data. The 72-hour ICO notification clock is running. Make the right calls.',
+  actions:[
+    {id:'p3-notify', icon:'📋', title:'Notify the ICO now with what is known — update later', sub:'File initial notification, commit to phased updates', badge:'MANDATORY', badgeBg:'rgba(255,34,68,.15)', badgeC:'var(--red)', pts:25, correct:true, meterEffect:{legal:-30,contain:+15},
+     resultGood:'ICO notification filed. UK GDPR permits phased notification — notify with confirmed facts, state what is under investigation, commit to updates. Legal exposure reduced significantly. +25 pts.'},
+    {id:'p3-wait', icon:'⏳', title:'Wait for the forensic investigation to complete before notifying', sub:'Ensure the ICO receives complete and accurate information', badge:'ILLEGAL', badgeBg:'rgba(255,34,68,.15)', badgeC:'var(--red)', pts:-25, correct:false, meterEffect:{legal:+30},
+     resultBad:'WRONG. Waiting for completeness breaches the 72-hour requirement. UK GDPR explicitly allows phased notification. Failing to notify within 72 hours is itself a separate violation on top of the breach. -25 pts. Legal exposure +30.'},
+    {id:'p3-customers', icon:'👥', title:'Notify affected customers without undue delay', sub:'Medical data breach — Article 34 obligation likely triggered', badge:'REQUIRED', badgeBg:'rgba(0,255,136,.1)', badgeC:'var(--green2)', pts:20, correct:true, meterEffect:{legal:-15,contain:+10},
+     resultGood:'Customer notification initiated. Special Category data breach involving 28,412 individuals almost certainly triggers the Article 34 individual notification obligation — high risk to rights and freedoms. +20 pts.'},
+    {id:'p3-hide', icon:'🤐', title:'Do not notify — the breach has not been publicly reported yet', sub:'Manage the situation internally before regulators become involved', badge:'ILLEGAL', badgeBg:'rgba(255,34,68,.15)', badgeC:'var(--red)', pts:-30, correct:false, meterEffect:{legal:+40},
+     resultBad:'CRITICAL MISTAKE. Deliberately failing to notify the ICO of a known breach is a serious offence. This transforms a reportable incident into a wilful regulatory violation. Maximum penalties apply. -30 pts. Legal exposure +40.'},
+    {id:'p3-pci', icon:'💳', title:'Notify payment card brands and engage a PCI Forensic Investigator', sub:'PCI-DSS obligation triggered by card data in scope', badge:'REQUIRED', badgeBg:'rgba(0,170,255,.12)', badgeC:'var(--blue)', pts:15, correct:true, meterEffect:{legal:-10},
+     resultGood:'Card brands notified. PFI engaged. PCI-DSS creates separate notification obligations to Visa/Mastercard independent of UK GDPR. Both must be actioned. +15 pts.'},
+  ]
+},
+{
+  id:4, label:'PHASE 4 — BOARD BRIEFING', title:'Close Out — Prevent the Next One',
+  sub:'Incident contained. Notifications filed. Now the board wants to know how it happened and how you stop it happening again.',
+  tags:[{t:'CONTAINED',bg:'rgba(0,255,136,.15)',c:'var(--green2)'},{t:'GRC + Cyber',bg:'rgba(170,85,255,.1)',c:'var(--purple)'},{t:'Post-Incident',bg:'var(--bg4)',c:'var(--muted2)'}],
+  timerSecs:180,
+  artefact:{type:'INCIDENT TIMELINE — FINAL SUMMARY',ref:'OPERATION MERIDIAN BREACH',
+    body:`<span class="dim">26 Mar 07:41</span>  Phishing email delivered <span class="dim">(DMARC not enforced)</span>
+<span class="dim">26 Mar 07:58</span>  <span class="red">Credentials submitted to fake portal</span>
+<span class="dim">26 Mar 09:14</span>  <span class="red">Attacker VPN login — Romania — no alert</span>
+<span class="dim">Days 1–18   </span>  <span class="red">Silent dwell — network mapped, data read</span>
+<span class="dim">28 Mar 03:12</span>  <span class="red">Lateral movement to Domain Controller</span>
+<span class="dim">28 Mar 03:14</span>  <span class="amb">Shadow copy deletion ATTEMPTED</span>
+<span class="dim">28 Mar 03:14</span>  <span class="grn">SIEM alert fired — analyst responded</span>
+<span class="dim">28 Mar 03:47</span>  <span class="grn">Attacker session terminated</span>
+
+<span class="hi">ROOT CAUSE:</span>
+  <span class="red">No MFA on VPN</span>
+  <span class="red">DMARC policy: none (not enforced)</span>
+  <span class="red">No anomaly detection on auth events</span>
+  <span class="red">Risk register not reviewed — 14 months</span>`},
+  brief:'The board is asking: <strong>"We had a firewall and antivirus. How did this happen?"</strong> Use the root cause analysis and the WHWH model — What were we protecting, How was it broken, What was the impact, How do we fix it. Recommend the right remediation priorities.',
+  actions:[
+    {id:'p4-mfa', icon:'🛡️', title:'Enforce MFA on all remote access as emergency priority #1', sub:'The single control that would have stopped this attack entirely', badge:'CRITICAL FIX', badgeBg:'rgba(0,255,136,.1)', badgeC:'var(--green2)', pts:25, correct:true, meterEffect:{atk:-20,contain:+25},
+     resultGood:'MFA enforcement approved. If MFA had been on the VPN, the stolen credentials were worthless. Every subsequent stage of the 18-day breach depended on that one unauthenticated login. This is the highest-impact single control. +25 pts.'},
+    {id:'p4-firewall', icon:'🔥', title:'Replace the perimeter firewall with a more expensive enterprise model', sub:'Upgrade hardware to prevent future breaches', badge:'WRONG DIAGNOSIS', badgeBg:'rgba(255,34,68,.15)', badgeC:'var(--red)', pts:-15, correct:false, meterEffect:{},
+     resultBad:'Wrong diagnosis. The firewall did not fail. The attacker used an authenticated VPN connection — the firewall allowed it because that is exactly what it is supposed to do. Spending money on the wrong control leaves the real gap open. -15 pts.'},
+    {id:'p4-ueba', icon:'📊', title:'Deploy user behaviour analytics — flag logins from new countries and unusual hours', sub:'Would have detected the Romania login within minutes', badge:'CRITICAL FIX', badgeBg:'rgba(0,255,136,.1)', badgeC:'var(--green2)', pts:20, correct:true, meterEffect:{atk:-15,contain:+20},
+     resultGood:'UEBA deployment approved. A login from Romania at 09:14 by a user currently badged at Heathrow is an obvious anomaly. This would have generated an immediate alert and cut the 18-day dwell to hours. +20 pts.'},
+    {id:'p4-fire', icon:'💼', title:'Dismiss the IT security team for allowing the breach to happen', sub:'Hold individuals accountable for the security failure', badge:'WRONG FOCUS', badgeBg:'rgba(255,34,68,.15)', badgeC:'var(--red)', pts:-20, correct:false, meterEffect:{legal:+10},
+     resultBad:'Scapegoating individuals does not fix the systemic control gaps that enabled this attack. The root causes are structural — no MFA, no DMARC enforcement, no anomaly detection. Dismissals without remediation leave the organisation equally exposed. -20 pts.'},
+    {id:'p4-riskregister', icon:'📝', title:'Implement quarterly risk register reviews with named owners and review dates', sub:'The MFA risk was accepted 14 months ago — never reviewed', badge:'GOVERNANCE FIX', badgeBg:'rgba(0,170,255,.12)', badgeC:'var(--blue)', pts:15, correct:true, meterEffect:{legal:-10,contain:+10},
+     resultGood:'Risk register governance fixed. A 14-month-old unreviewed acceptance with no compensating controls on an internet-facing authentication system is negligence, not risk management. Quarterly reviews with named owners and escalation triggers. +15 pts.'},
+    {id:'p4-culture', icon:'🏢', title:'Present security culture findings to the board — security is a People, Process, Technology problem', sub:'The board needs to understand all three dimensions failed', badge:'BOARD LEVEL', badgeBg:'rgba(170,85,255,.12)', badgeC:'var(--purple)', pts:15, correct:true, meterEffect:{contain:+10},
+     resultGood:'Board briefed correctly. No MFA (Technology), no DMARC policy (Process), no phishing awareness (People). All three dimensions failed simultaneously. The board must fund fixes across all three — not just buy a new tool. +15 pts.'},
+  ]
+}
+];
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+let clockInterval=null;
+
+function addAlert(tag,tagClass,msg){
+  const now=new Date();
+  const t=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const feed=$('alert-feed');
+  const d=document.createElement('div');
+  d.className='alert-item';
+  d.innerHTML=`<div class="alert-time">${t}</div><div class="alert-msg"><span class="atag ${tagClass}">${tag}</span>${msg}</div>`;
+  feed.insertBefore(d,feed.firstChild);
+}
+
+function addTimeline(msg,color='var(--muted2)',dot='var(--muted)'){
+  const tl=$('timeline');
+  const now=new Date();
+  const t=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const d=document.createElement('div');
+  d.className='tl-item';
+  d.innerHTML=`<div class="tl-dot" style="background:${dot}"></div><div class="tl-time">${t}</div><div class="tl-msg" style="color:${color}">${msg}</div>`;
+  tl.insertBefore(d,tl.firstChild);
+}
+
+function setMeters(m){
+  const clamp=v=>Math.max(0,Math.min(100,v));
+  Object.keys(m).forEach(k=>{
+    S.meters[k]=clamp((S.meters[k]||0)+m[k]);
+  });
+  updateMeters();
+}
+
+function updateMeters(){
+  [['atk',S.meters.atk,'var(--red)'],['data',S.meters.data,'var(--amber)'],['legal',S.meters.legal,'var(--orange)'],['contain',S.meters.contain,'var(--green2)']].forEach(([k,v,c])=>{
+    $(`tm-${k}`).style.width=v+'%';
+    $(`tm-${k}`).style.background=c;
+    $(`tm-${k}-val`).textContent=v+'%';
+    $(`tm-${k}-val`).style.color=c;
+  });
+}
+
+function updateScore(){
+  $('sc-pts').textContent=S.score;
+  $('sc-good').textContent=S.good;
+  $('sc-bad').textContent=S.bad;
+  $('tb-score') && ($('tb-score').textContent=String(S.score).padStart(3,'0'));
+}
+
+function updateSysStatus(key,label,color,blink=false){
+  $(`st-${key}`).textContent=label;
+  $(`st-${key}`).style.color=color;
+  $(`led-${key}`).style.background=color;
+  $(`led-${key}`).style.animation=blink?'blink 1s infinite':'none';
+}
+
+function startClock(secs){
+  if(clockInterval) clearInterval(clockInterval);
+  S.timeLeft=secs;
+  updateClock();
+  clockInterval=setInterval(()=>{
+    S.timeLeft--;
+    if(S.timeLeft<=0){
+      clearInterval(clockInterval);
+      S.timeLeft=0;
+      updateClock();
+      onTimeUp();
+    } else {
+      updateClock();
+    }
+  },1000);
+}
+
+function updateClock(){
+  const m=Math.floor(S.timeLeft/60);
+  const s=S.timeLeft%60;
+  const el=$('tb-clock');
+  el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className='tb-clock'+(S.timeLeft<=30?' urgent':'');
+}
+
+function onTimeUp(){
+  addAlert('WARN','atag-warn','Phase timer expired — moving to next phase');
+  setMeters({atk:+10,data:+5});
+  setTimeout(()=>advancePhase(),1500);
+}
+
+// ─── RENDER PHASE ─────────────────────────────────────────────────────────────
+function renderPhase(idx){
+  const p=PHASES[idx];
+  $('tb-phase').textContent=p.id;
+  $('ih-phase').textContent=p.label;
+  $('ih-title').textContent=p.title;
+  $('ih-sub').textContent=p.sub;
+  $('ih-tags').innerHTML=p.tags.map(t=>`<span class="ih-tag" style="background:${t.bg};color:${t.c}">${t.t}</span>`).join('');
+  $('phase-bar').style.width=(p.id/4*100)+'%';
+
+  // Render centre
+  const art=p.artefact;
+  const actionsHTML=p.actions.map(a=>{
+    const used=S.actionsUsed.has(a.id);
+    const savedResult=S.actionsUsed.has(a.id)?a:null;
+    return `<div class="action-card ${used?(a.correct?'used correct-glow':'used wrong-glow'):''}" id="ac-${a.id}" onclick="takeAction('${a.id}',${idx})">
+      <div class="ac-header">
+        <div class="ac-icon" style="background:${a.badgeBg};border-color:${a.badgeC}">${a.icon}</div>
+        <div class="ac-text">
+          <div class="ac-title">${a.title}</div>
+          <div class="ac-sub">${a.sub}</div>
+        </div>
+        <span class="ac-badge" style="background:${a.badgeBg};color:${a.badgeC}">${a.badge}</span>
+        <span class="ac-pts">${a.pts>0?'+'+a.pts:a.pts} pts</span>
+      </div>
+      ${used?`<div class="ac-result ${a.correct?'good':'bad'}">${a.correct?a.resultGood:a.resultBad}</div>`:''}
+    </div>`;
+  }).join('');
+
+  $('centre-body').innerHTML=`
+    <div class="artefact">
+      <div class="art-hdr"><span class="art-type">${art.type}</span><span class="art-ref">${art.ref}</span></div>
+      <div class="art-body">${art.body}</div>
+    </div>
+    <div class="sit-brief">
+      <div class="sit-brief-label">// situation brief</div>
+      <div class="sit-brief-text">${p.brief}</div>
+    </div>
+    <div class="actions-label">// AVAILABLE ACTIONS — CHOOSE CAREFULLY</div>
+    <div class="actions-grid" id="actions-grid">${actionsHTML}</div>`;
+
+  startClock(p.timerSecs);
+  addTimeline(`Phase ${p.id} active: ${p.title.substring(0,30)}...`,'var(--white)','var(--orange)');
+}
+
+// ─── TAKE ACTION ──────────────────────────────────────────────────────────────
+function takeAction(actionId,phaseIdx){
+  if(S.actionsUsed.has(actionId)) return;
+  S.actionsUsed.add(actionId);
+
+  const p=PHASES[phaseIdx];
+  const a=p.actions.find(x=>x.id===actionId);
+  if(!a) return;
+
+  // Score
+  S.score=Math.max(0,S.score+a.pts);
+  if(a.pts>0) S.good++; else S.bad++;
+
+  // Meters
+  setMeters(a.meterEffect||{});
+  updateScore();
+
+  // Alert feed
+  if(a.correct){
+    addAlert('GOOD','atag-good',a.title.substring(0,60));
+    addTimeline(a.title.substring(0,40),'var(--green2)','var(--green2)');
+  } else {
+    addAlert('ERR','atag-crit',`WRONG CALL: ${a.title.substring(0,50)}`);
+    addTimeline(`MISTAKE: ${a.title.substring(0,35)}`,'var(--red)','var(--red)');
+  }
+
+  // Update system status based on action
+  if(actionId==='p1-isolate'){updateSysStatus('dc','ISOLATED','var(--amber)');updateSysStatus('vpn','TERMINATED','var(--green2)');}
+  if(actionId==='p3-notify'){updateSysStatus('ico','NOTIFIED','var(--green2)');}
+  if(actionId==='p1-mfa'){updateSysStatus('bk','PROTECTED','var(--green2)');}
+
+  // Re-render the card
+  const card=$(`ac-${actionId}`);
+  if(card){
+    card.className=`action-card used ${a.correct?'correct-glow':'wrong-glow'}`;
+    const existing=card.querySelector('.ac-result');
+    if(!existing){
+      const res=document.createElement('div');
+      res.className=`ac-result ${a.correct?'good':'bad'}`;
+      res.textContent=a.correct?a.resultGood:a.resultBad;
+      card.appendChild(res);
+    }
+  }
+
+  // Check if all correct actions taken — offer advance
+  const correctActions=p.actions.filter(x=>x.correct);
+  const takenCorrect=correctActions.filter(x=>S.actionsUsed.has(x.id));
+  if(takenCorrect.length===correctActions.length){
+    setTimeout(()=>showPhaseComplete(phaseIdx),600);
+  }
+}
+
+function showPhaseComplete(phaseIdx){
+  if(clockInterval) clearInterval(clockInterval);
+  const p=PHASES[phaseIdx];
+  const isLast=phaseIdx>=PHASES.length-1;
+  const phaseScore=p.actions.filter(a=>a.correct&&S.actionsUsed.has(a.id)).reduce((s,a)=>s+a.pts,0);
+
+  // Append phase complete to bottom of centre body
+  const pc=document.createElement('div');
+  pc.className='phase-complete';
+  pc.innerHTML=`
+    <div class="pc-icon">✓</div>
+    <div class="pc-title">PHASE ${p.id} COMPLETE</div>
+    <div class="pc-sub">${p.label} — all critical actions taken</div>
+    <div class="pc-score">+${phaseScore}</div>
+    <div class="pc-score-label">points this phase</div>
+    <button class="pc-btn" onclick="${isLast?'renderFinal()':'advancePhase()'}">${isLast?'GENERATE DEBRIEF ›':'ADVANCE TO PHASE '+(p.id+1)+' ›'}</button>`;
+  $('centre-body').appendChild(pc);
+  $('centre-body').scrollTop=$('centre-body').scrollHeight;
+}
+
+function advancePhase(){
+  S.phase++;
+  if(S.phase>=PHASES.length){ renderFinal(); return; }
+  renderPhase(S.phase);
+  $('centre-body').scrollTop=0;
+}
+
+// ─── FINAL ───────────────────────────────────────────────────────────────────
+function renderFinal(){
+  if(clockInterval) clearInterval(clockInterval);
+  const max=p4max();
+  const pct=Math.round(S.score/max*100);
+  let grade,gc,msg;
+  if(pct>=80){grade='ELITE ANALYST';gc='fg-a';msg='Outstanding. Every critical call was correct. You contained the breach, met your regulatory obligations, and gave the board what they needed. This is professional-grade incident response.';}
+  else if(pct>=60){grade='SENIOR ANALYST';gc='fg-a';msg='Strong performance. A few wrong calls but the major decisions were right. Review your mistakes — each one reflects a real-world failure mode that gets organisations into serious trouble.';}
+  else if(pct>=40){grade='JUNIOR ANALYST';gc='fg-b';msg='Mixed performance. Some right calls, some costly mistakes. Go back through each phase and understand why the wrong actions made things worse. These decisions have real consequences in live incidents.';}
+  else{grade='ANALYST IN TRAINING';gc='fg-c';msg='Several critical mistakes were made. Work through the Cyber Fundamentals and GRC handbooks, then run the incident again. Every wrong call in this lab represents a real breach made worse.';}
+
+  $('ih-phase').textContent='OPERATION DEBRIEF';
+  $('ih-title').textContent='Meridian Breach — Incident Closed';
+  $('ih-sub').textContent='All four phases complete. Review your performance.';
+  $('ih-tags').innerHTML='<span class="ih-tag" style="background:rgba(0,255,136,.15);color:var(--green2)">CONTAINED</span><span class="ih-tag" style="background:var(--bg4);color:var(--muted2)">DEBRIEF</span>';
+  if(clockInterval) clearInterval(clockInterval);
+  $('tb-clock').textContent='--:--';
+  $('tb-clock').className='tb-clock';
+
+  const correctTotal=PHASES.reduce((s,p)=>s+p.actions.filter(a=>a.correct).length,0);
+
+  $('centre-body').innerHTML=`
+    <div class="final-screen">
+      <div class="final-op">// operation debrief</div>
+      <div class="final-h">MERIDIAN BREACH</div>
+      <div style="font-size:10px;color:var(--muted2);letter-spacing:.14em;margin-bottom:10px">INCIDENT CLOSED — RANSOMWARE PREVENTED</div>
+      <div class="final-score">${S.score}</div>
+      <div class="final-max">analyst score</div>
+      <div class="final-grade ${gc}">${grade}</div>
+      <div class="final-breakdown">
+        <div class="fb-cell"><div class="fb-n" style="color:var(--orange)">${S.good}</div><div class="fb-l">Good Calls</div></div>
+        <div class="fb-cell"><div class="fb-n" style="color:var(--red)">${S.bad}</div><div class="fb-l">Mistakes</div></div>
+        <div class="fb-cell"><div class="fb-n" style="color:var(--green2)">${pct}%</div><div class="fb-l">Decision Rate</div></div>
+      </div>
+      <div class="final-msg">${msg}</div>
+      <button class="restart-btn" onclick="restartLab()">↺ RUN INCIDENT AGAIN</button>
+    </div>`;
+  addAlert('GOOD','atag-good',`Operation complete — analyst score: ${S.score} (${grade})`);
+}
+
+function p4max(){
+  return PHASES.reduce((s,p)=>s+p.actions.filter(a=>a.correct).reduce((ps,a)=>ps+a.pts,0),0);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function startLab(){
+  $('intro').style.display='none';
+  $('lab').style.display='flex';
+  S.meters={atk:65,data:50,legal:20,contain:5};
+  updateMeters();
+  updateScore();
+  addTimeline('Incident INC-2026-0441 assigned to analyst','var(--white)','var(--red)');
+  renderPhase(0);
+}
+
+function restartLab(){
+  Object.assign(S,{phase:0,score:0,good:0,bad:0,timeLeft:180,actionsUsed:new Set(),alertLog:[],tlLog:[],meters:{atk:65,data:50,legal:20,contain:5}});
+  $('alert-feed').innerHTML='<div class="alert-item"><div class="alert-time">03:14:22</div><div class="alert-msg"><span class="atag atag-crit">CRIT</span>SIEM alert INC-2026-0441 auto-escalated to analyst</div></div>';
+  $('timeline').innerHTML='';
+  updateMeters();
+  updateScore();
+  updateSysStatus('dc','COMPROMISED','var(--red)',true);
+  updateSysStatus('vpn','ACTIVE SESSION','var(--red)',true);
+  updateSysStatus('bk','AT RISK','var(--amber)');
+  updateSysStatus('ico','NOT STARTED','var(--muted)');
+  renderPhase(0);
+}
+</script>
+</body>
+</html>
